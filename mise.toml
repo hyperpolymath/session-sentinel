@@ -34,7 +34,7 @@ gnu-grep = "latest"
 task = "go-task"
 
 [tasks.build]
-run = "just build"
+run = "just build-release"
 
 [tasks.test]
 run = "cd src/interface/ffi && zig build test"
