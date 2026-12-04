@@ -8,7 +8,6 @@ just = "latest"
 
 # Package managers
 cargo = "latest"
-go-task = "latest"
 
 # Formatting & Linting
 shfmt = "latest"
@@ -30,8 +29,6 @@ gnu-grep = "latest"
 # Common environment variables
 
 # Task runner alias (tool-name alias only; runnable commands live under [tasks])
-[alias]
-task = "go-task"
 
 [tasks.build]
 run = "just build-release"
