@@ -56,7 +56,7 @@ LOCK="$WF_DIR/actions.lock"
 AWK=""
 for cand in gawk awk; do
   if command -v "$cand" >/dev/null 2>&1 \
-     && echo x | "$cand" '{ if (match($0, /(x)/, m) && m[1] == "x") exit 0; exit 1 }' 2>/dev/null; then
+      && echo x | "$cand" '{ if (match($0, /(x)/, m) && m[1] == "x") exit 0; exit 1 }' 2>/dev/null; then
     AWK="$cand"; break
   fi
 done

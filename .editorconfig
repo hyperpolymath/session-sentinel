@@ -63,3 +63,17 @@ indent_size = 2
 indent_style = space
 indent_size = 4
 
+# Keep the published license text and its original layout.
+[LICENSE]
+trim_trailing_whitespace = false
+
+[{LICENSES,docs/legal}/*.txt]
+indent_size = unset
+
+# Spaces position columns in the disclosure timeline and diagrams.
+[{.github/SECURITY.md,TOPOLOGY.adoc,docs/STATE-VISUALIZER.adoc}]
+indent_size = unset
+
+# AffineScript continuations and Idris layout can align to exact columns.
+[*.{affine,idr}]
+indent_size = unset
