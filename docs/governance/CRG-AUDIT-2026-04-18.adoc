@@ -522,14 +522,14 @@ Three independent overclaim signals would trigger the extended
 HYP-S005 on session-sentinel:
 
 1. Declared CI-green evidence: the 22 Deno tests *are not run by any
-    CI workflow* (no `deno`/`zig`/`cargo` invocation in any YAML under
-    `.github/workflows/`).
+   CI workflow* (no `deno`/`zig`/`cargo` invocation in any YAML under
+   `.github/workflows/`).
 2. Declared dogfooding: the repo's own `[maintenance-status]` says
-    `last-run-utc = "never"` and `[blockers-and-issues]` says "Rust
-    source implementation incomplete — Phase 3 not started".
+   `last-run-utc = "never"` and `[blockers-and-issues]` says "Rust
+   source implementation incomplete — Phase 3 not started".
 3. File-Map drift: EXPLAINME claims `src/panels/manifest.json`,
-    `verification/proofs/*.idr`, `src/interface/generated/abi/*.h`
-    which do not exist on disk.
+   `verification/proofs/*.idr`, `src/interface/generated/abi/*.h`
+   which do not exist on disk.
 
 No HYP-S005 suppression comment is present in the repo and none is
 warranted.
@@ -695,20 +695,20 @@ The D grade is earned, not conservative-by-default, on three positive
 signals:
 
 1. *Annotation depth*: 19/19 source files SPDX-clean with substantive
-    module doc blocks; 17-subtree `docs/` tree including populated
-    governance sub-subtree (CRG-CRITERIA, MAINTENANCE-CHECKLIST,
-    SOFTWARE-DEVELOPMENT-APPROACH, TSDM); per-directory README coverage
-    near 100%. This is the highest annotation score in the recent
-    C-audit cohort.
+   module doc blocks; 17-subtree `docs/` tree including populated
+   governance sub-subtree (CRG-CRITERIA, MAINTENANCE-CHECKLIST,
+   SOFTWARE-DEVELOPMENT-APPROACH, TSDM); per-directory README coverage
+   near 100%. This is the highest annotation score in the recent
+   C-audit cohort.
 2. *Test-count honesty*: declared 22 tests match grep exactly (seven
-    labelled categories, seven matching `Deno.test(...)` label groups —
-    no overclaim). Contrast with proof-of-work's 37-56% overclaims.
+   labelled categories, seven matching `Deno.test(...)` label groups —
+   no overclaim). Contrast with proof-of-work's 37-56% overclaims.
 3. *Architectural intent is internally coherent*: Idris2 ABI
-    (HealthState.idr with `%default total` and typed lattice of zones)
-    + Zig FFI (StatusNotifierItem DBus) + AffineScript core (affine-typed
-    scanner/healer/monitor loop) is a defensible ABI/FFI standard
-    instantiation. 2 050 LOC of Idris2 + 2 487 LOC of Zig + 3 555 LOC
-    of AffineScript is substantial written work.
+   (HealthState.idr with `%default total` and typed lattice of zones)
+   + Zig FFI (StatusNotifierItem DBus) + AffineScript core (affine-typed
+   scanner/healer/monitor loop) is a defensible ABI/FFI standard
+   instantiation. 2 050 LOC of Idris2 + 2 487 LOC of Zig + 3 555 LOC
+   of AffineScript is substantial written work.
 
 What blocks *immediate* promotion to C (do these first):
 
