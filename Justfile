@@ -282,7 +282,7 @@ check-as:
 # Type-check Idris2 ABI definitions
 check-abi:
     @echo "Type-checking Idris2 ABI..."
-    cd src/interface/abi && idris2 --check HealthState.idr MonitorProtocol.idr PanelProtocol.idr
+    cd src/interface/abi && idris2 --typecheck abi.ipkg
 
 # Compile AffineScript to WASM
 compile-as:

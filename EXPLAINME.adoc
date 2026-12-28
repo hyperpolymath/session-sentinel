@@ -49,14 +49,16 @@ ____
 
 `src/interface/abi/HealthState.idr` defines the `HealthZone` dependent type
 with a proof that zone thresholds are strictly ordered (Green < Yellow < Red <
-Purple). `src/interface/abi/MonitorProtocol.idr` specifies the protocol between
+Purple) and that Purple starts at the first value above Red, so every value has
+a zone. `src/interface/abi/MonitorProtocol.idr` specifies the protocol between
 the scanner loop and the health emitter. `src/interface/abi/PanelProtocol.idr`
 specifies the DBus-level panel API. The three modules under
 `src/interface/abi/Abi/` (`Types.idr`, `Layout.idr`, `Foreign.idr`) are the
 project template's ABI seam: result codes, an opaque handle, an example
 struct layout and six C bindings, of which `src/interface/ffi/src/main.zig`
 exports one (`session_sentinel_tray_version`). The three modules above do
-not import them; `src/interface/abi/abi.ipkg` type-checks them on their own.
+not import them; `src/interface/abi/abi.ipkg` type-checks all six
+(`just check-abi`).
 https://idris2.readthedocs.io/en/latest/[Idris2 documentation]
 
 **Caveat:** The Idris2 files exist and define the interface, but C header

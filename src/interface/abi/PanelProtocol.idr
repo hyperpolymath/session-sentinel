@@ -16,13 +16,13 @@
 ||| Wire format: JSON serialization. Types are annotated with serialization
 ||| markers to guide code generation for the Zig FFI layer.
 |||
-||| @see SessionSentinel.ABI.HealthState for zone and metrics types
-||| @see SessionSentinel.ABI.MonitorProtocol for health reports and healing
+||| @see HealthState for zone and metrics types
+||| @see MonitorProtocol for health reports and healing
 
-module SessionSentinel.ABI.PanelProtocol
+module PanelProtocol
 
-import SessionSentinel.ABI.HealthState
-import SessionSentinel.ABI.MonitorProtocol
+import HealthState
+import MonitorProtocol
 import Data.Nat
 import Data.List
 import Decidable.Equality
