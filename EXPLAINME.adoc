@@ -51,9 +51,12 @@ ____
 with a proof that zone thresholds are strictly ordered (Green < Yellow < Red <
 Purple). `src/interface/abi/MonitorProtocol.idr` specifies the protocol between
 the scanner loop and the health emitter. `src/interface/abi/PanelProtocol.idr`
-specifies the DBus-level panel API. `src/interface/abi/Types.idr` provides
-shared type definitions. `src/interface/abi/Layout.idr` and `Foreign.idr`
-govern memory layout and FFI boundary types.
+specifies the DBus-level panel API. The three modules under
+`src/interface/abi/Abi/` (`Types.idr`, `Layout.idr`, `Foreign.idr`) are the
+project template's ABI seam: result codes, an opaque handle, an example
+struct layout and six C bindings, of which `src/interface/ffi/src/main.zig`
+exports one (`session_sentinel_tray_version`). The three modules above do
+not import them; `src/interface/abi/abi.ipkg` type-checks them on their own.
 https://idris2.readthedocs.io/en/latest/[Idris2 documentation]
 
 **Caveat:** The Idris2 files exist and define the interface, but C header
@@ -181,9 +184,10 @@ systemd-user install path. Container mode does not have a system tray.
 | `src/interface/abi/HealthState.idr` | Dependent type proof of threshold ordering
 | `src/interface/abi/MonitorProtocol.idr` | Formally specified monitor ↔ health protocol
 | `src/interface/abi/PanelProtocol.idr` | DBus panel API specification
-| `src/interface/abi/Types.idr` | Shared ABI type definitions
-| `src/interface/abi/Layout.idr` | Memory layout proofs
-| `src/interface/abi/Foreign.idr` | FFI boundary type declarations
+| `src/interface/abi/Abi/Types.idr` | Template ABI types: result codes, platform and C type tags, an opaque handle
+| `src/interface/abi/Abi/Layout.idr` | Template struct-layout model, with the alignment proof of its example struct
+| `src/interface/abi/Abi/Foreign.idr` | The template's six C bindings; `main.zig` exports one of the six symbols
+| `src/interface/abi/abi.ipkg` | Idris2 package that type-checks the three `Abi` modules
 | `src/interface/ffi/src/` | Zig implementations: tray, DBus, icons, watchdog, systemd
 | `src/interface/ffi/build.zig` | Zig build system entry point
 | `src/interface/ffi/test/` | FFI integration tests
