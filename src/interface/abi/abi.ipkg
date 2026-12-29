@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: MPL-2.0
 -- Copyright (c) 2026 Jonathan D.A. Jewell (hyperpolymath) <j.d.a.jewell@open.ac.uk>
--- Idris2 package for the ABI modules in Abi/: Abi.Types, Abi.Layout and
--- Abi.Foreign. They follow the corrected modules of rsr-template-repo
+-- Idris2 package for the ABI modules: this project's own HealthState,
+-- MonitorProtocol and PanelProtocol, and Abi.Types, Abi.Layout and
+-- Abi.Foreign, which follow the corrected modules of rsr-template-repo
 -- (src/interface/Abi).
 --
 -- Typecheck from this directory:  idris2 --typecheck abi.ipkg
@@ -14,6 +15,9 @@ sourcedir = "."
 
 depends = base
 
-modules = Abi.Types
+modules = HealthState
+        , MonitorProtocol
+        , PanelProtocol
+        , Abi.Types
         , Abi.Layout
         , Abi.Foreign

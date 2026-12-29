@@ -14,12 +14,13 @@
 |||   - Provider exhaustiveness: all known AI providers have mandatory
 |||     configuration fields.
 |||
-||| @see SessionSentinel.ABI.HealthState for zone definitions
-||| @see SessionSentinel.ABI.PanelProtocol for PanLL integration
+||| @see HealthState for zone definitions
+||| @see PanelProtocol for PanLL integration
 
-module SessionSentinel.ABI.MonitorProtocol
+module MonitorProtocol
 
-import SessionSentinel.ABI.HealthState
+import HealthState
+import Data.List
 import Data.Nat
 import Decidable.Equality
 
@@ -487,7 +488,7 @@ data WatchdogTrace : (start : WatchdogState) -> (end : WatchdogState) -> Type wh
 public export
 degradeAndRecover : WatchdogTrace (Healthy 5) (Healthy 5)
 degradeAndRecover =
-  WatchdogStep WatchdogDegrade
+  WatchdogStep (WatchdogDegrade {reason = "scan is slow"})
     (WatchdogStep DegradedRecover
       WatchdogDone)
 
@@ -495,7 +496,7 @@ degradeAndRecover =
 public export
 failAndRecover : WatchdogTrace (Healthy 100) (Healthy 0)
 failAndRecover =
-  WatchdogStep WatchdogFail
+  WatchdogStep (WatchdogFail {msg = "process crashed"})
     (WatchdogStep ExplicitRecovery
       WatchdogDone)
 

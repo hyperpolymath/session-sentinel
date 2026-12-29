@@ -12,11 +12,12 @@
 |||   - Healing:      Any zone -> Green (explicit recovery action)
 |||
 ||| Threshold ordering is enforced at the type level via LTE proofs,
-||| ensuring that green < yellow < red < purple invariants hold.
+||| ensuring that green < yellow < red < purple invariants hold. Purple
+||| starts at the first byte count above Red, so no value is left without a zone.
 |||
-||| @see SessionSentinel.ABI.MonitorProtocol for the monitor that uses these states
+||| @see MonitorProtocol for the monitor that uses these states
 
-module SessionSentinel.ABI.HealthState
+module HealthState
 
 import Data.Nat
 import Decidable.Equality
@@ -143,6 +144,8 @@ Show StorageMetrics where
 ||| Each threshold field represents the upper bound (in bytes) for that zone.
 ||| The type carries a proof that thresholds are strictly ordered:
 |||   greenMax < yellowMax < redMax < purpleMin
+||| and that purpleMin is exactly redMax + 1. The ordering alone would allow
+||| byte counts between redMax and purpleMin that belong to no zone.
 |||
 ||| This ensures that zone classification is unambiguous — there are no
 ||| overlapping ranges and every possible metric value maps to exactly one zone.
@@ -153,7 +156,7 @@ Show StorageMetrics where
 ||| @param purpleMin  Lower bound for Purple zone (bytes); anything >= this is Purple
 ||| @param orderedGY  Proof that greenMax < yellowMax
 ||| @param orderedYR  Proof that yellowMax < redMax
-||| @param orderedRP  Proof that redMax < purpleMin
+||| @param purpleNext Proof that purpleMin = redMax + 1
 public export
 record ZoneThresholds where
   constructor MkZoneThresholds
@@ -169,27 +172,52 @@ record ZoneThresholds where
   0 orderedGY : LT greenMax yellowMax
   ||| Proof: yellowMax is strictly less than redMax
   0 orderedYR : LT yellowMax redMax
-  ||| Proof: redMax is strictly less than purpleMin
-  0 orderedRP : LT redMax purpleMin
+  ||| Proof: purpleMin is the first value above redMax
+  0 purpleNext : purpleMin = S redMax
+
+||| redMax is strictly less than purpleMin, for every set of thresholds.
+public export
+0 orderedRP : (t : ZoneThresholds) -> LT t.redMax t.purpleMin
+orderedRP t = rewrite t.purpleNext in reflexive
+
+||| Multiplying both sides by the same non-zero factor keeps a strict order.
+export
+ltTimesSucc : (k, a, b : Nat) -> LT a b -> LT (a * S k) (b * S k)
+ltTimesSucc k Z     (S b) _            = LTESucc LTEZero
+ltTimesSucc k (S a) (S b) (LTESucc lt) =
+  rewrite plusSuccRightSucc (S k) (a * S k) in
+    plusLteMonotoneLeft (S k) (S (a * S k)) (b * S k) (ltTimesSucc k a b lt)
+
+||| Thresholds given as multiples of a unit of S k bytes. Purple starts one
+||| byte above Red. The order is proved on the small multiples, which the type
+||| checker can count; it cannot count to 2147483648.
+public export
+thresholdsInUnits : (k, green, yellow, red : Nat)
+                 -> (0 gy : LT green yellow)
+                 -> (0 yr : LT yellow red)
+                 -> ZoneThresholds
+thresholdsInUnits k green yellow red gy yr = MkZoneThresholds
+  (green * S k)
+  (yellow * S k)
+  (red * S k)
+  (S (red * S k))
+  (ltTimesSucc k green yellow gy)
+  (ltTimesSucc k yellow red yr)
+  Refl
 
 ||| Default thresholds suitable for typical development workstations.
 |||
 ||| - Green:  up to 512 MiB  (536870912 bytes)
 ||| - Yellow: up to 1 GiB    (1073741824 bytes)
 ||| - Red:    up to 2 GiB    (2147483648 bytes)
-||| - Purple: 2 GiB and above (2147483649 bytes)
+||| - Purple: above 2 GiB  (from 2147483649 bytes)
 |||
 ||| These defaults can be overridden via ProviderConfig in MonitorProtocol.
 public export
 defaultThresholds : ZoneThresholds
-defaultThresholds = MkZoneThresholds
-  536870912
-  1073741824
-  2147483648
-  2147483649
-  (LTESucc (lteSuccRight (lteSuccRight (lteSuccRight (lteRefl {n = 536870912})))))
-  (LTESucc (lteSuccRight (lteSuccRight (lteSuccRight (lteRefl {n = 1073741824})))))
-  (LTESucc (lteRefl {n = 2147483648}))
+defaultThresholds = thresholdsInUnits 1048575 512 1024 2048
+  (lteAddRight {m = 511} 513)
+  (lteAddRight {m = 1023} 1025)
 
 --------------------------------------------------------------------------------
 -- Zone Classification
@@ -250,26 +278,7 @@ classify t bytes =
           in case isLTE bytes t.redMax of
             Yes lteRed => (Red ** InRed gtYellow lteRed)
             No notRed  =>
-              let gtRed  = notLTEImpliesGT notRed
-                  lteRP  = lteTransitive (lteSuccLeft gtRed) (lteSuccLeft t.orderedRP)
-              in (Purple ** InPurple (lteSuccLeft gtRed))
-  where
-    ||| If NOT (a <= b) then (b < a), i.e., (S b <= a).
-    notLTEImpliesGT : {a, b : Nat} -> Not (LTE a b) -> LT b a
-    notLTEImpliesGT {a = Z}     {b = _}     notLTE = absurd (notLTE LTEZero)
-    notLTEImpliesGT {a = S a'}  {b = Z}     notLTE = LTESucc LTEZero
-    notLTEImpliesGT {a = S a'}  {b = S b'}  notLTE =
-      LTESucc (notLTEImpliesGT (\prf => notLTE (LTESucc prf)))
-
-    ||| Transitivity of LTE for chaining threshold comparisons.
-    lteTransitive : {a, b, c : Nat} -> LTE a b -> LTE b c -> LTE a c
-    lteTransitive LTEZero        _            = LTEZero
-    lteTransitive (LTESucc ab')  (LTESucc bc') = LTESucc (lteTransitive ab' bc')
-
-    ||| If (S a <= b) then (a <= b), weakening the left bound.
-    lteSuccLeft : {a, b : Nat} -> LTE (S a) b -> LTE a b
-    lteSuccLeft {a = Z}    (LTESucc _)   = LTEZero
-    lteSuccLeft {a = S a'} (LTESucc prf) = LTESucc (lteSuccLeft prf)
+              (Purple ** InPurple (rewrite t.purpleNext in notLTEImpliesGT notRed))
 
 ||| Convenience function: classify StorageMetrics using totalBytes.
 |||
@@ -325,16 +334,30 @@ data ValidTransition : (from : HealthZone) -> (to : HealthZone) -> Type where
   ||| Green to Green: idempotent (no change, system stays healthy)
   StayGreen : ValidTransition Green  Green
 
-||| Proof that degradation always increases severity by exactly one step.
-|||
-||| This ensures the monitor cannot jump from Green directly to Red
-||| without first passing through Yellow.
+||| Proof that degrading from Green to Yellow increases severity.
 public export
 degradationIncreasesSeverity : ValidTransition from to
                             -> (from == Green && to == Yellow)
                                = True
                             -> LT (zoneSeverity from) (zoneSeverity to)
 degradationIncreasesSeverity DegradeGY Refl = LTESucc LTEZero
+
+||| Proof that every transition that does not end in Green increases severity
+||| by exactly one step.
+|||
+||| This ensures the monitor cannot jump from Green directly to Red
+||| without first passing through Yellow.
+public export
+degradationIsOneStep : ValidTransition from to
+                    -> Not (to = Green)
+                    -> zoneSeverity to = S (zoneSeverity from)
+degradationIsOneStep DegradeGY _        = Refl
+degradationIsOneStep DegradeYR _        = Refl
+degradationIsOneStep DegradeRP _        = Refl
+degradationIsOneStep HealYG    notGreen = absurd (notGreen Refl)
+degradationIsOneStep HealRG    notGreen = absurd (notGreen Refl)
+degradationIsOneStep HealPG    notGreen = absurd (notGreen Refl)
+degradationIsOneStep StayGreen notGreen = absurd (notGreen Refl)
 
 ||| Proof that all healing transitions produce Green.
 public export
