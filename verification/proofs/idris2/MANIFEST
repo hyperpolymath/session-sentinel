@@ -1,0 +1,10 @@
+# Idris2 proof manifest, read by scripts/check-proofs.sh idris2
+# Format: <source-root>|<module-relative-to-source-root>|gated|quarantine|<note>
+# gated = must compile. quarantine = known-broken, must keep failing.
+# Every .idr file under a source root named here must be listed.
+src/interface/abi|Abi/Foreign.idr|gated|
+src/interface/abi|Abi/Layout.idr|gated|
+src/interface/abi|Abi/Types.idr|gated|
+src/interface/abi|HealthState.idr|gated|
+src/interface/abi|MonitorProtocol.idr|gated|
+src/interface/abi|PanelProtocol.idr|gated|

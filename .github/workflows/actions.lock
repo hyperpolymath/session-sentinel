@@ -21,6 +21,7 @@ workflows:
     '.github/workflows/lock-sync-gate.yml': []
     '.github/workflows/mirror.yml':
         - 'metadatastician/standards@540331a9720477c8372b6b8ebb791f452887b964'
+    '.github/workflows/proofs.yml': []
     '.github/workflows/push-email-notify.yml':
         - 'hyperpolymath/smtp-notify-action@e384daf6167a7a7567642d6a62060106244d2413'
     '.github/workflows/release.yml':
